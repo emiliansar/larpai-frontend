@@ -110,10 +110,11 @@ export default function AuthSignin() {
                                 <FormControl>
                                     <InputGroup className="h-9">
                                         <InputGroupInput
+                                            {...field}
                                             type="password"
                                             placeholder="Пароль"
                                             className="text-white placeholder:text-white"
-                                            {...field}
+                                            autoComplete="current-password"
                                         />
                                         {/* <InputGroupAddon className="pr-4 text-muted-foreground">
                                             <KeyRound size={20} />

@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from "react";
 
 const AppContext = createContext({
-    selectedChat: null
+    selectedChat: null,
 })
 
 export function AppContextProvider({ children }) {

@@ -13,7 +13,6 @@ import "katex/dist/katex.min.css";
 
 export function ChatMessage({ msg }) {
     const isUser = msg.from === "user";
-    // const isTypeError = msg?.type == 'error';
     const [open, setOpen] = useState(false)
 
     const previewLength = 180

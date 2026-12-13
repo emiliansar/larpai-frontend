@@ -24,7 +24,7 @@ const formSchema = z.object({
         .min(1, { message: "Введите запрос" })
 });
 
-export default function Input() {
+export default function PromptInput({ localMessages, setLocalMessages }) {
     const formRef = useRef(null)
 
     const {
@@ -45,7 +45,22 @@ export default function Input() {
     });
 
     const handleSubmit = async (data) => {
-        if (isPromptProcessing) return;
+        if (isPromptProcessing || isPending) return;
+
+        if (localMessages) {
+            setLocalMessages(
+                (oldMessages) => [
+                    {
+                        id: crypto.randomUUID(),
+                        chatId: null,
+                        from: 'user',
+                        text: inputText,
+                        createdAt: new Date().toISOString(),
+                    },
+                    ...(oldMessages ?? [])
+                ]
+            )
+        }
 
         const ok = await onSubmit(data)
 

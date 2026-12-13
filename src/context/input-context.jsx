@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { aiService } from "@/services/ai.service";
 import { toast } from "sonner";
 import { userService } from "@/services/user.service";
+import { useMatch, useNavigate, useParams } from "react-router-dom";
 
 const InputContext = createContext({
     inputText: ''
@@ -18,24 +19,28 @@ export function InputContextProvider({ children }) {
     const [isError, setIsError] = useState(false)
     const [error, setError] = useState(null)
 
-    const { selectedChat, changeSelectedChat } = useAppContext()
+    const chatMatch = useMatch("/chat/:id");
+    const chatId = chatMatch ? Number(chatMatch.params.id) : null;
+    const hasChat = Number.isInteger(chatId) && chatId > 0;
+
+    const navigate = useNavigate()
     const queryClient = useQueryClient()
 
-    const {
-        data: user,
-        isLoading: isLoadingUser,
-        isError: isErrorUser,
-        error: errorUser,
-        refetch: refetchUser
-    } = useQuery({
-        queryKey: ['user'],
-        queryFn: () => userService.getUser(),
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnMount: false,
-        enabled: true
-    });
+    // const {
+    //     data: user,
+    //     isLoading: isLoadingUser,
+    //     isError: isErrorUser,
+    //     error: errorUser,
+    //     refetch: refetchUser
+    // } = useQuery({
+    //     queryKey: ['user'],
+    //     queryFn: () => userService.getUser(),
+    //     staleTime: 5 * 60 * 1000,
+    //     gcTime: 10 * 60 * 1000,
+    //     refetchOnWindowFocus: false,
+    //     refetchOnMount: false,
+    //     enabled: true
+    // });
 
     const { mutate, isPending } = useMutation({
         mutationFn: (params) => aiService.generate(params),
@@ -48,6 +53,8 @@ export function InputContextProvider({ children }) {
                 ]
             )
 
+            navigate('/chat/' + data.chatId)
+
             queryClient.invalidateQueries({
                 queryKey: ['messages', data?.chatId]
             })
@@ -55,19 +62,17 @@ export function InputContextProvider({ children }) {
             queryClient.invalidateQueries({
                 queryKey: ['chats']
             })
-
-            changeSelectedChat(data?.chatId)
         },
         onError: (error) => {
             console.log("Ошибка запроса:")
             console.log(error)
 
             queryClient.setQueryData(
-                ['messages', selectedChat],
+                ['messages', chatId],
                 (oldMessages) => [
                     {
                         id: `temp-${Date.now()}`,
-                        chatId: selectedChat,
+                        chatId: chatId,
                         from: 'assistant',
                         text: error.message,
                         type: 'ERROR',
@@ -109,26 +114,18 @@ export function InputContextProvider({ children }) {
 
         const params = {
             "model": currentModel.modelName,
-            "chat_id": selectedChat,
+            "chat_id": chatId,
             "text": inputText
         }
 
         setInputText('')
 
-        const chat = {
-            id: selectedChat ?? crypto.randomUUID(),
-            userId: user.id ?? null,
-            title: 'Новый чат',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        }
-
         queryClient.setQueryData(
-            ['messages', selectedChat],
+            ['messages', chatId],
             (oldMessages) => [
                 {
                     id: crypto.randomUUID(),
-                    chatId: chat.id,
+                    chatId: chatId,
                     from: 'user',
                     text: inputText,
                     createdAt: new Date().toISOString(),
@@ -137,19 +134,7 @@ export function InputContextProvider({ children }) {
             ]
         )
 
-        if (chat.id !== selectedChat) {
-            queryClient.setQueryData(
-                ['chats'],
-                (oldChats) => [
-                    chat,
-                    ...(oldChats ?? [])
-                ]
-            )
-        }
-
-        changeSelectedChat(chat.id)
-
-        console.log("Чат: ", chat);
+        console.log("Чат: ", chatId);
         console.log("Новый запрос: ", params);
 
         mutate(params)

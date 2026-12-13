@@ -1,13 +1,14 @@
-import style from "@/components/main/Sidebar/Sidebar.module.scss"
+import style from "@/components/chat/Sidebar/Sidebar.module.scss"
 import { useAppContext } from "@/context/app-context"
 import { chatService } from "@/services/chat.service"
 import { useQuery } from "@tanstack/react-query"
+import { useNavigate, useParams } from "react-router-dom"
 
 export function ChatList() {
-    const {
-        selectedChat,
-        changeSelectedChat
-    } = useAppContext()
+    const navigate = useNavigate()
+
+    const { id } = useParams()
+    const chatId = Number(id)
 
     const {
         data: chats,
@@ -39,17 +40,17 @@ export function ChatList() {
     return (
         <div className={style.ChatList}>
             {chats?.map((chat, index) => {
-                const isSelect = selectedChat === chat.id;
+                const isSelect = chatId === chat.id;
 
                 return (
                     <button
                         key={index}
                         disabled={isSelect}
                         className={`${style.ChatList__Button} ${isSelect ? style.ChatList__ButtonActive : ""}`}
-                        onClick={() => changeSelectedChat(chat.id)}
+                        onClick={() => navigate(`/chat/${chat.id}`)}
                     >
                         <span className={style.ChatList__Button__Span} title={typeof chat.title === "string" ? chat.title : undefined}>
-                            {chat.title} {index}
+                            {chat.title} {chat.id}
                         </span>
                         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
                             <filter id="texture" x="-2%" y="-8.3%" width="104%" height="117%">

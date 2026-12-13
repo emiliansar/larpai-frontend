@@ -21,8 +21,17 @@ function clearTokens() {
     localStorage.removeItem('refresh_expired_at');
 }
 
+let loggingOut = false;
+
 function hardLogout() {
     clearTokens();
+
+    if (loggingOut) return;
+
+    // уже на странице логина — перезагружать нечего
+    if (window.location.pathname === '/auth') return;
+
+    loggingOut = true;
     window.location.href = '/auth';
 }
 

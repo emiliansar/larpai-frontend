@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import Title from "@/assets/images/AuthTitle.svg?react";
+import Title from "@/assets/images/GreetingLogo.svg?react";
 import Bg from "@/assets/images/AuthFullBg.svg?react";
 
 export default function AuthLayout() {

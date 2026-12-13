@@ -1,4 +1,4 @@
-import CurrentChat from "./Chat/CurrentChat";
+import CurrentChat from "./Chat/Chat";
 import Sidebar from "./Sidebar/Sidebar";
 import LeftPanel from "@/assets/images/LeftPanel.svg?react";
 import Header from "@/assets/images/Header.svg?react";

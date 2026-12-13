@@ -1,21 +1,25 @@
 import style from "./Chat.module.scss"
-import { useAppContext } from "@/context/app-context"
 import { msgService } from "@/services/message.service"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
-import { MarkdownRender } from "./MarkdownRender"
 import { useInputContext } from "@/context/input-context"
-import { Message, MessageContent } from "../../ui/message"
-import { Bubble, BubbleContent } from "../../ui/bubble"
 import { ChatMessage } from "./ChatMessage"
+import { useNavigate, useParams } from "react-router-dom"
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
+import { SpinnerCustom } from "@/components/other/Spinner"
 
 export function MessagesList() {
-    const {
-        selectedChat
-    } = useAppContext()
+    const navigate = useNavigate()
+
+    const { id } = useParams()
+    const chatId = Number(id)
+
+    if (!Number.isInteger(chatId) || chatId <= 0) {
+        return navigate('/404', { replace: true })
+    }
 
     const messagesEndRef = useRef(null)
-    const { isError: isInputError, error: inputError } = useInputContext()
+    const { isPending: isPromptPending, isError: isInputError, error: inputError } = useInputContext()
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'auto' })
@@ -29,11 +33,11 @@ export function MessagesList() {
         isSuccess,
         refetch
     } = useQuery({
-        queryKey: ['messages', selectedChat],
-        queryFn: () => msgService.getMessages(selectedChat),
+        queryKey: ['messages', chatId],
+        queryFn: () => msgService.getMessages(chatId),
         staleTime: 5 * 60 * 1000,
         gcTime: 10 * 60 * 1000,
-        enabled: !!selectedChat
+        enabled: !!chatId
     })
 
     useEffect(() => {
@@ -62,6 +66,15 @@ export function MessagesList() {
                 {displayMessage?.map(msg => (
                     <ChatMessage key={msg.id} msg={msg} />
                 ))}
+
+                {isPromptPending && (
+                    <Marker role="status">
+                        <MarkerIcon>
+                            <SpinnerCustom />
+                        </MarkerIcon>
+                        <MarkerContent className="shimmer">Thinking...</MarkerContent>
+                    </Marker>
+                )}
 
                 <div ref={messagesEndRef}></div>
             </div>
