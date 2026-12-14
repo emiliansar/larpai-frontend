@@ -17,6 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { modelsService } from "@/services/models.service";
 import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import DropdownModels from "./components/DropdownModels";
+import { generateId } from "@/lib/generatedId";
 
 const formSchema = z.object({
     text: z
@@ -51,7 +52,7 @@ export default function PromptInput({ localMessages, setLocalMessages }) {
             setLocalMessages(
                 (oldMessages) => [
                     {
-                        id: crypto.randomUUID(),
+                        id: generateId(),
                         chatId: null,
                         from: 'user',
                         text: inputText,

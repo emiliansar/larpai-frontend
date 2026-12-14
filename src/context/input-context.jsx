@@ -5,6 +5,7 @@ import { aiService } from "@/services/ai.service";
 import { toast } from "sonner";
 import { userService } from "@/services/user.service";
 import { useMatch, useNavigate, useParams } from "react-router-dom";
+import { generateId } from "@/lib/generatedId";
 
 const InputContext = createContext({
     inputText: ''
@@ -124,7 +125,7 @@ export function InputContextProvider({ children }) {
             ['messages', chatId],
             (oldMessages) => [
                 {
-                    id: crypto.randomUUID(),
+                    id: generateId(),
                     chatId: chatId,
                     from: 'user',
                     text: inputText,
